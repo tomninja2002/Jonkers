@@ -4,6 +4,8 @@ import { isoWeek, addDays, today, weekday } from './util';
 
 const SCOPES = ['Files.ReadWrite.AppFolder', 'User.Read'];
 const GRAPH = 'https://graph.microsoft.com/v1.0/me/drive/special/approot';
+// Public client ID of the Jonkers app registration (personal Microsoft accounts). Not a secret.
+const DEFAULT_CLIENT_ID = 'ee758310-8480-418a-93f0-c6f6f480ce77';
 const LS_CLIENT = 'jonkers.msClientId';
 const LS_LASTPUSH = 'jonkers.lastPush';
 const LS_EXPORTED = 'jonkers.lastAutoExport';
@@ -11,7 +13,7 @@ const LS_EXPORTED = 'jonkers.lastAutoExport';
 export const appBase = () => new URL(import.meta.env.BASE_URL, location.origin).href;
 export const redirectUris = () => [appBase(), appBase() + 'auth.html'];
 
-export const getClientId = () => localStorage.getItem(LS_CLIENT) || (import.meta.env.VITE_MS_CLIENT_ID as string | undefined) || '';
+export const getClientId = () => localStorage.getItem(LS_CLIENT) || (import.meta.env.VITE_MS_CLIENT_ID as string | undefined) || DEFAULT_CLIENT_ID;
 export const setClientId = (id: string) => {
   localStorage.setItem(LS_CLIENT, id.trim());
   pca = null;
