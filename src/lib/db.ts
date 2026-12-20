@@ -21,7 +21,7 @@ export interface Routine extends Base {
   order: number;
   archived?: 0 | 1;
   /** Checked automatically when you log weight or save a journal entry. */
-  autoFrom?: 'weight' | 'journal';
+  autoFrom?: 'weight' | 'journal' | 'training';
 }
 
 export interface Check extends Base {
@@ -122,6 +122,83 @@ export interface SyncState {
   lastSynced: number;
 }
 
+
+// ---- Training ----
+export interface PlanRow {
+  rotation: number;
+  day: number;
+  exercise: string;
+  sets?: number;
+  reps?: string;
+  kg?: number;
+  note?: string;
+}
+
+export interface Plan extends Base {
+  name: string;
+  startDate: string;
+  dayNames: Record<number, string>;
+  rotations: number;
+  rows: PlanRow[];
+}
+
+export interface SetLog {
+  kg?: number;
+  reps?: number;
+}
+
+export interface ExerciseLog {
+  name: string;
+  target?: { sets?: number; reps?: string; kg?: number };
+  sets: SetLog[];
+  note?: string;
+}
+
+export interface Session extends Base {
+  date: string;
+  kind: 'gym' | 'boxing' | 'other';
+  planId?: string;
+  rotation?: number;
+  day?: number;
+  dayName?: string;
+  exercises: ExerciseLog[];
+  durationMin?: number;
+  rpe?: number;
+  note?: string;
+  /** Imported history: date estimated from rotation and day. */
+  estimated?: boolean;
+}
+
+// ---- Finances ----
+export interface Txn extends Base {
+  date: string;
+  amount: number;
+  type: 'expense' | 'income';
+  category: string;
+  regular: boolean;
+  note?: string;
+  source: 'manual' | 'import';
+  /** Fingerprint used to skip rows already imported. */
+  importKey?: string;
+}
+
+export interface Budget extends Base {
+  category: string;
+  monthly: number;
+}
+
+export interface SavingsGoal extends Base {
+  name: string;
+  target: number;
+  saved: number;
+  targetDate?: string;
+}
+
+export interface Investment extends Base {
+  name: string;
+  history: { date: string; value: number }[];
+}
+
 class JonkersDB extends Dexie {
   routines!: Table<Routine, string>;
   checks!: Table<Check, string>;
@@ -134,6 +211,12 @@ class JonkersDB extends Dexie {
   journal!: Table<Journal, string>;
   settings!: Table<Setting, string>;
   syncState!: Table<SyncState, string>;
+  plans!: Table<Plan, string>;
+  sessions!: Table<Session, string>;
+  txns!: Table<Txn, string>;
+  budgets!: Table<Budget, string>;
+  goals!: Table<SavingsGoal, string>;
+  investments!: Table<Investment, string>;
 
   constructor() {
     super('jonkers');
@@ -149,6 +232,14 @@ class JonkersDB extends Dexie {
       journal: 'id, updatedAt, deleted, date',
       settings: 'id, updatedAt',
       syncState: 'key',
+    });
+    this.version(2).stores({
+      plans: 'id, updatedAt, deleted, startDate',
+      sessions: 'id, updatedAt, deleted, date',
+      txns: 'id, updatedAt, deleted, date, importKey',
+      budgets: 'id, updatedAt, deleted',
+      goals: 'id, updatedAt, deleted',
+      investments: 'id, updatedAt, deleted',
     });
   }
 }
@@ -166,6 +257,12 @@ export const DATA_TABLES = [
   'weights',
   'journal',
   'notes',
+  'sessions',
+  'plans',
+  'txns',
+  'budgets',
+  'goals',
+  'investments',
   'settings',
 ] as const;
 export type DataTable = (typeof DATA_TABLES)[number];
@@ -222,8 +319,10 @@ export async function setSetting(id: string, value: unknown) {
 export const NOTE_FOLDERS = ['Inbox', 'Training', 'Work', 'Ideas', 'Finance', 'Personal'];
 
 /** Ticks routines linked to an action (e.g. "Weigh in" when weight is logged). */
-export async function autoCheck(kind: 'weight' | 'journal', date: string) {
-  const rs = live(await db.routines.toArray()).filter((r) => r.autoFrom === kind && !r.archived);
+export async function autoCheck(kind: 'weight' | 'journal' | 'training', date: string) {
+  const rs = live(await db.routines.toArray()).filter(
+    (r) => !r.archived && (r.autoFrom === kind || (kind === 'training' && !r.autoFrom && r.allowRest)),
+  );
   for (const r of rs) {
     const existing = live(await db.checks.where('[date+routineId]').equals([date, r.id]).toArray());
     if (!existing.length) await save(db.checks, { date, routineId: r.id, status: 'done' } as Check);

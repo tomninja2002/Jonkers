@@ -83,7 +83,7 @@ async function graph(path: string, init: RequestInit = {}, tok?: string) {
 }
 
 // ---- Partitioning: one JSON file per table, or per month / year for logs ----
-const MONTHLY: DataTable[] = ['checks', 'tasks', 'foodLog', 'journal'];
+const MONTHLY: DataTable[] = ['checks', 'tasks', 'foodLog', 'journal', 'sessions', 'txns'];
 const YEARLY: DataTable[] = ['weights'];
 
 export function fileKey(table: DataTable, rec: Base & Record<string, unknown>): string {

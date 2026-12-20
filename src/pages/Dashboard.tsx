@@ -8,6 +8,8 @@ import { onSyncStatus, type SyncStatus } from '../lib/sync';
 import { addDays, fmtDate, round, sum, today } from '../lib/util';
 import { Bar, Ring, toast, useTargets } from '../components/ui';
 import { withTrend } from './Weight';
+import { nextInRotation } from '../lib/training';
+import { eur } from '../lib/finance';
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -21,6 +23,15 @@ export default function Dashboard() {
   useEffect(() => onSyncStatus(setSync), []);
 
   const data = useLiveQuery(async () => {
+    const [plans, lastSessions, txns, budgets] = await Promise.all([
+      db.plans.orderBy('startDate').reverse().toArray(),
+      db.sessions.orderBy('date').reverse().limit(30).toArray(),
+      db.txns.where('date').startsWith(d.slice(0, 7)).toArray(),
+      db.budgets.toArray(),
+    ]);
+    const plan = live(plans)[0];
+    const lastGym = plan ? live(lastSessions).find((s) => s.planId === plan.id && s.kind === 'gym') : undefined;
+    const nx = plan ? nextInRotation(plan, lastGym) : null;
     const [routines, checks, tasks, food, weights, journal, yesterdayJ] = await Promise.all([
       db.routines.toArray(),
       db.checks.where('date').equals(d).toArray(),
@@ -40,6 +51,10 @@ export default function Dashboard() {
     const f = live(food);
     return {
       noRoutines: live(routines).length === 0,
+      next: nx && plan ? { ...nx, name: plan.dayNames[nx.day] } : null,
+      trainedToday: live(lastSessions).some((s) => s.date === d),
+      spent: sum(live(txns).filter((t) => t.type === 'expense').map((t) => t.amount)),
+      budget: sum(live(budgets).map((b) => b.monthly)),
       items,
       kcal: sum(f.map((x) => x.kcal)),
       protein: sum(f.map((x) => x.protein)),
@@ -116,9 +131,24 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      <div className="grid2" style={{ marginTop: 12, opacity: 0.5 }}>
-        <div className="card"><div className="tile-label">Training</div><div className="small muted" style={{ marginTop: 4 }}>Next stage</div></div>
-        <div className="card"><div className="tile-label">Finances</div><div className="small muted" style={{ marginTop: 4 }}>Coming after training</div></div>
+      <div className="grid2" style={{ marginTop: 12 }}>
+        <Link to="/training" className="card link">
+          <div className="tile-label">Training</div>
+          {data.next ? (
+            <>
+              <div style={{ fontWeight: 650, marginTop: 4 }}>Day {data.next.day} · {data.next.name}</div>
+              <div className="small muted" style={{ marginTop: 4 }}>{data.trainedToday ? 'Trained today' : `Next up · R${data.next.rotation}`}</div>
+            </>
+          ) : (
+            <div className="small muted" style={{ marginTop: 4 }}>{data.trainedToday ? 'Trained today' : 'Upload your block'}</div>
+          )}
+        </Link>
+        <Link to="/finance" className="card link">
+          <div className="tile-label">Spent this month</div>
+          <div className="tile-value" style={{ fontSize: '1.3rem' }}>{eur(data.spent)}</div>
+          {data.budget > 0 && <div style={{ marginTop: 8 }}><Bar value={data.spent} max={data.budget} /></div>}
+          <div className="small muted" style={{ marginTop: 6 }}>{data.budget > 0 ? `of ${eur(data.budget)} budget` : 'No budgets yet'}</div>
+        </Link>
       </div>
     </>
   );

@@ -14,6 +14,12 @@ const SHEET_NAMES: Record<DataTable, string> = {
   journal: 'Journal',
   notes: 'Notes',
   settings: 'Settings',
+  sessions: 'Training sets',
+  plans: 'Training plans',
+  txns: 'Transactions',
+  budgets: 'Budgets',
+  goals: 'Savings goals',
+  investments: 'Investments',
 };
 
 type Row = Record<string, string | number | boolean | null>;
@@ -34,6 +40,22 @@ function flatten(rec: Record<string, unknown>, prefix = ''): Row {
 
 async function rowsFor(table: DataTable): Promise<Row[]> {
   const recs = live(await tableOf(table).toArray());
+  if (table === 'sessions') {
+    // One row per set: the shape you want for analysis.
+    return (recs as unknown as import('./db').Session[]).flatMap((s): Row[] => {
+      const base = { date: s.date, kind: s.kind, rotation: s.rotation ?? null, day: s.day ?? null, day_name: s.dayName ?? null, duration_min: s.durationMin ?? null, rpe: s.rpe ?? null, estimated_date: !!s.estimated };
+      if (!s.exercises.length) return [{ ...base, exercise: null, set: null, kg: null, reps: null, note: s.note ?? null }];
+      return s.exercises.flatMap((e) =>
+        (e.sets.length ? e.sets : [{}]).map((set, i) => ({ ...base, exercise: e.name, set: i + 1, kg: set.kg ?? null, reps: set.reps ?? null, target_sets: e.target?.sets ?? null, target_reps: e.target?.reps ?? null, target_kg: e.target?.kg ?? null, note: e.note ?? null })),
+      );
+    });
+  }
+  if (table === 'plans') {
+    return (recs as unknown as import('./db').Plan[]).flatMap((p) => p.rows.map((r) => ({ plan: p.name, start: p.startDate, rotation: r.rotation, day: r.day, day_name: p.dayNames[r.day] ?? '', exercise: r.exercise, sets: r.sets ?? null, reps: r.reps ?? null, kg: r.kg ?? null, note: r.note ?? null })));
+  }
+  if (table === 'investments') {
+    return (recs as unknown as import('./db').Investment[]).flatMap((x) => x.history.map((h) => ({ name: x.name, date: h.date, value: h.value })));
+  }
   if (table === 'checks') {
     const routines = new Map((await db.routines.toArray()).map((r) => [r.id, r.title]));
     return recs.map((r) => flatten({ ...r, routine: routines.get(r.routineId as string) ?? '' }));

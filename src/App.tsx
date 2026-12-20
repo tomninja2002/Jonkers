@@ -11,6 +11,8 @@ import NotesPage from './pages/Notes';
 import Settings from './pages/Settings';
 import More from './pages/More';
 import Setup from './pages/Setup';
+import Training from './pages/Training';
+import Finance from './pages/Finance';
 
 export default function App() {
   return (
@@ -28,6 +30,8 @@ export default function App() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/more" element={<More />} />
           <Route path="/setup" element={<Setup />} />
+          <Route path="/training" element={<Training />} />
+          <Route path="/finance" element={<Finance />} />
           <Route path="*" element={<Dashboard />} />
         </Routes>
       </main>
@@ -36,6 +40,7 @@ export default function App() {
           <NavLink to="/" end>{Icon.home}Home</NavLink>
           <NavLink to="/today">{Icon.check}Today</NavLink>
           <NavLink to="/food">{Icon.food}Food</NavLink>
+          <NavLink to="/training">{Icon.train}Train</NavLink>
           <NavLink to="/journal">{Icon.journal}Journal</NavLink>
           <NavLink to="/more">{Icon.more}More</NavLink>
         </div>

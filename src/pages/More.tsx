@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 
 const ITEMS = [
+  ['/training', 'Training', 'Rotation, set logging, boxing and progress'],
+  ['/finance', 'Finances', 'Spending, income, budgets, savings and investments'],
   ['/week', 'Week & score', 'Weekly targets, score and history'],
   ['/weight', 'Body weight', 'Morning weight and 7-day trend'],
   ['/notes', 'Notes', 'Folders, tags and search'],
@@ -18,10 +20,6 @@ export default function More() {
           <div className="muted small">{sub}</div>
         </Link>
       ))}
-      <div className="card" style={{ opacity: 0.6 }}>
-        <div style={{ fontWeight: 600 }}>Training · Finances</div>
-        <div className="muted small">Coming in the next stages</div>
-      </div>
     </>
   );
 }
