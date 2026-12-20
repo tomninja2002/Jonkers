@@ -168,7 +168,7 @@ function ImportCard() {
         <div className="muted small">Load a setup file (routines and targets) or restore a backup. Entries merge by id, and the newest version wins.</div>
         <input
           type="file"
-          accept=".json,application/json"
+          
           onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return;

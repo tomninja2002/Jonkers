@@ -133,7 +133,7 @@ function SetupCard() {
       </div>
       <input
         type="file"
-        accept=".json,application/json"
+        
         onChange={async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
