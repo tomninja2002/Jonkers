@@ -1,0 +1,8 @@
+<!doctype html>
+<html><head><meta charset="UTF-8" /><title>Signing in…</title></head>
+<body style="background:#0b0f17">
+<script type="module">
+  import { broadcastResponseToMainFrame } from '@azure/msal-browser/redirect-bridge';
+  broadcastResponseToMainFrame().catch(() => {});
+</script>
+</body></html>
