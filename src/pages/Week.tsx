@@ -79,7 +79,7 @@ export default function Week() {
                   <XAxis dataKey="week" tickLine={false} axisLine={false} />
                   <YAxis domain={[0, 100]} tickLine={false} axisLine={false} />
                   <Tooltip contentStyle={{ background: '#111723', border: '1px solid #243046', borderRadius: 8 }} formatter={(v) => [`${v}%`, 'Score']} labelFormatter={(l) => `Week of ${l}`} />
-                  <RBar dataKey="score" fill="#d6a935" radius={[4, 4, 0, 0]} />
+                  <RBar dataKey="score" fill="#8fa8d2" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

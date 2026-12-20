@@ -6,7 +6,7 @@ import { openTasksOn, scheduledOn } from '../lib/routines';
 import { computeWeek } from '../lib/score';
 import { onSyncStatus, type SyncStatus } from '../lib/sync';
 import { addDays, fmtDate, round, sum, today } from '../lib/util';
-import { Bar, Ring, useTargets } from '../components/ui';
+import { Bar, Ring, toast, useTargets } from '../components/ui';
 import { withTrend } from './Weight';
 
 const greeting = () => {
@@ -39,6 +39,7 @@ export default function Dashboard() {
     ];
     const f = live(food);
     return {
+      noRoutines: live(routines).length === 0,
       items,
       kcal: sum(f.map((x) => x.kcal)),
       protein: sum(f.map((x) => x.protein)),
@@ -66,8 +67,10 @@ export default function Dashboard() {
         </Link>
       </div>
 
+      {data.noRoutines && <SetupCard />}
+
       {data.focus && (
-        <div className="card" style={{ borderColor: '#5a4a1d', marginBottom: 12 }}>
+        <div className="card" style={{ borderColor: '#2f4673', marginBottom: 12 }}>
           <div className="tile-label" style={{ color: 'var(--accent)' }}>Today's focus</div>
           <div style={{ marginTop: 2 }}>{data.focus}</div>
         </div>
@@ -118,5 +121,31 @@ export default function Dashboard() {
         <div className="card"><div className="tile-label">Finances</div><div className="small muted" style={{ marginTop: 4 }}>Coming after training</div></div>
       </div>
     </>
+  );
+}
+
+function SetupCard() {
+  return (
+    <div className="card stack" style={{ borderColor: 'var(--accent-border)', marginBottom: 12 }}>
+      <div style={{ fontWeight: 600 }}>Load your routines and targets</div>
+      <div className="muted small">
+        Pick your setup file (jonkers-setup.json). Once OneDrive is connected, your other devices get them through sync.
+      </div>
+      <input
+        type="file"
+        accept=".json,application/json"
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            const { importJson } = await import('../lib/export');
+            const n = await importJson(await f.text());
+            toast(`Loaded ${n} items`);
+          } catch (err) {
+            toast(`Could not load: ${(err as Error).message}`);
+          }
+        }}
+      />
+    </div>
   );
 }

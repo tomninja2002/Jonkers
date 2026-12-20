@@ -58,7 +58,7 @@ export default function JournalPage() {
       </div>
 
       {weekday(date) === 0 && (
-        <button className="card link" style={{ width: '100%', textAlign: 'left', borderColor: '#5a4a1d' }} onClick={() => setReview(true)}>
+        <button className="card link" style={{ width: '100%', textAlign: 'left', borderColor: '#2f4673' }} onClick={() => setReview(true)}>
           <div style={{ fontWeight: 600, color: 'var(--accent)' }}>Sunday review</div>
           <div className="muted small">Look back at the week and set next week's focus.</div>
         </button>
@@ -132,8 +132,8 @@ export default function JournalPage() {
               <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} tickLine={false} axisLine={false} minTickGap={24} />
               <YAxis domain={[0, 10]} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={{ background: '#111723', border: '1px solid #243046', borderRadius: 8 }} labelFormatter={(d) => fmtDate(String(d))} formatter={(v, n) => (n === 'Energy' ? [Number(v) / 2, 'Energy (1–5)'] : [v, n])} />
-              <Line dataKey="mood" name="Mood" stroke="#d6a935" strokeWidth={2.5} dot={false} type="monotone" connectNulls />
-              <Line dataKey="energy" name="Energy" stroke="#5b7fc7" strokeWidth={1.5} dot={false} type="monotone" connectNulls />
+              <Line dataKey="mood" name="Mood" stroke="#8fa8d2" strokeWidth={2.5} dot={false} type="monotone" connectNulls />
+              <Line dataKey="energy" name="Energy" stroke="#6b7385" strokeWidth={1.5} dot={false} type="monotone" connectNulls />
             </LineChart>
           </ResponsiveContainer>
         )}

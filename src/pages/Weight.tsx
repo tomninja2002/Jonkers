@@ -74,7 +74,7 @@ export default function WeightPage() {
               <YAxis domain={['dataMin - 1', 'dataMax + 1']} tickLine={false} axisLine={false} tickFormatter={(v) => round(v, 1).toString()} />
               <Tooltip contentStyle={{ background: '#111723', border: '1px solid #243046', borderRadius: 8 }} labelFormatter={(d) => fmtDate(String(d))} />
               <Scatter dataKey="kg" name="Weight" fill="#5d6779" />
-              <Line dataKey="avg" name="7-day avg" stroke="#d6a935" strokeWidth={2.5} dot={false} type="monotone" />
+              <Line dataKey="avg" name="7-day avg" stroke="#8fa8d2" strokeWidth={2.5} dot={false} type="monotone" />
             </ComposedChart>
           </ResponsiveContainer>
         )}
